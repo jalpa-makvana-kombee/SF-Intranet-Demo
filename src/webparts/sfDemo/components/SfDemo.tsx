@@ -1,6 +1,7 @@
-import * as React from 'react';
-import styles from './SfDemo.module.scss';
-import { ISfDemoProps } from './ISfDemoProps';
+import * as React from "react";
+import styles from "./SfDemo.module.scss";
+import { ISfDemoProps } from "./ISfDemoProps";
+import MasterCalendar from "./calendar/MasterCalendar";
 
 import {
   Home24Regular,
@@ -22,7 +23,7 @@ import {
   ImageRegular,
   ClipboardTaskRegular,
   QuestionCircleRegular
-} from '@fluentui/react-icons';
+} from "@fluentui/react-icons";
 
 interface IMenuItem {
   key: string;
@@ -32,41 +33,41 @@ interface IMenuItem {
 }
 
 const menuItems: IMenuItem[] = [
-  { key: 'home', title: 'Home', icon: <Home24Regular />, hasChildren: false },
-  { key: 'about', title: 'About the Company', icon: <Info24Regular />, hasChildren: true },
-  { key: 'info', title: 'Information', icon: <Document24Regular />, hasChildren: true },
-  { key: 'events', title: 'Events & Calendar', icon: <Calendar24Regular />, hasChildren: true },
-  { key: 'people', title: 'People', icon: <People24Regular />, hasChildren: true },
-  { key: 'media', title: 'Media Center', icon: <Folder24Regular />, hasChildren: true },
-  { key: 'policies', title: 'Policies & Knowledge', icon: <Document24Regular />, hasChildren: true },
-  { key: 'surveys', title: 'Surveys & Feedback', icon: <ClipboardTask24Regular />, hasChildren: true },
-  { key: 'admin', title: 'Administration', icon: <Settings24Regular />, hasChildren: false }
+  { key: "home", title: "Home", icon: <Home24Regular />, hasChildren: false },
+  { key: "about", title: "About the Company", icon: <Info24Regular />, hasChildren: true },
+  { key: "info", title: "Information", icon: <Document24Regular />, hasChildren: true },
+  { key: "events", title: "Events & Calendar", icon: <Calendar24Regular />, hasChildren: true },
+  { key: "people", title: "People", icon: <People24Regular />, hasChildren: true },
+  { key: "media", title: "Media Center", icon: <Folder24Regular />, hasChildren: true },
+  { key: "policies", title: "Policies & Knowledge", icon: <Document24Regular />, hasChildren: true },
+  { key: "surveys", title: "Surveys & Feedback", icon: <ClipboardTask24Regular />, hasChildren: true },
+  { key: "admin", title: "Administration", icon: <Settings24Regular />, hasChildren: false }
 ];
+
 const quickLinks = [
-  { title: 'Announcements', icon: <MegaphoneRegular />, color: '#F59E0B' },
-  { title: 'Events', icon: <CalendarRegular />, color: '#3B82F6' },
-  { title: 'Holidays', icon: <AirplaneRegular />, color: '#10B981' },
-  { title: 'Policies', icon: <DocumentRegular />, color: '#8B5CF6' },
-  { title: 'Directory', icon: <PeopleRegular />, color: '#EC4899' },
-  { title: 'Gallery', icon: <ImageRegular />, color: '#0EA5E9' },
-  { title: 'Surveys', icon: <ClipboardTaskRegular />, color: '#F97316' },
-  { title: 'FAQ', icon: <QuestionCircleRegular />, color: '#64748B' }
+  { title: "Announcements", icon: <MegaphoneRegular />, color: "#F59E0B" },
+  { title: "Events", icon: <CalendarRegular />, color: "#3B82F6" },
+  { title: "Holidays", icon: <AirplaneRegular />, color: "#10B981" },
+  { title: "Policies", icon: <DocumentRegular />, color: "#8B5CF6" },
+  { title: "Directory", icon: <PeopleRegular />, color: "#EC4899" },
+  { title: "Gallery", icon: <ImageRegular />, color: "#0EA5E9" },
+  { title: "Surveys", icon: <ClipboardTaskRegular />, color: "#F97316" },
+  { title: "FAQ", icon: <QuestionCircleRegular />, color: "#64748B" }
 ];
 
 const SfDemo: React.FC<ISfDemoProps> = (props) => {
-
   /* SPA STATE */
-  const [activeMenu, setActiveMenu] = React.useState<string>('home');
+  const [activeMenu, setActiveMenu] = React.useState<string>("home");
 
   /* Content Switcher */
-  const renderContent = () => {
+  const renderContent = (): JSX.Element => {
     switch (activeMenu) {
-      case 'home':
+      case "home":
         return (
           <>
             <div className={styles.announcementBar}>
-              {/* 📢 Q4 All-Hands Meeting: Vision 2025 – Leadership shares our roadmap */}
-              Announcements | Q4Business Update – New product ranges launched and delivery coverage expanded across regions.
+              Announcements | Q4 Business Update – New product ranges launched and
+              delivery coverage expanded across regions.
             </div>
 
             <div className={styles.pageHeader}>
@@ -84,39 +85,49 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
                   From sourcing to delivery, we ensure freshness, consistency,
                   and reliability for professional kitchens.
                 </p>
-                <button className={styles.primaryBtn}>Explore Products</button>
+                <button className={styles.primaryBtn}>
+                  Explore Products
+                </button>
               </div>
             </div>
 
-           <div className={styles.quickAccessBar}>
-  {quickLinks.map(item => (
-    <div key={item.title} className={styles.quickItem}>
-      <div
-        className={styles.quickIcon}
-        style={{ backgroundColor: item.color + '20', color: item.color }}
-      >
-        {item.icon}
-      </div>
-      <span>{item.title}</span>
-    </div>
-  ))}
-</div>
+            <div className={styles.quickAccessBar}>
+              {quickLinks.map(item => (
+                <div key={item.title} className={styles.quickItem}>
+                  <div
+                    className={styles.quickIcon}
+                    style={{
+                      backgroundColor: item.color + "20",
+                      color: item.color
+                    }}
+                  >
+                    {item.icon}
+                  </div>
+                  <span>{item.title}</span>
+                </div>
+              ))}
+            </div>
           </>
         );
 
-      case 'people':
+      case "people":
         return <h2>👥 People Directory</h2>;
 
-      case 'events':
-        return <h2>📅 Events & Calendar</h2>;
+      case "events":
+      return (
+          <MasterCalendar
+            siteUrl={props.context.pageContext.web.absoluteUrl}
+            spHttpClient={props.context.spHttpClient}
+          />
+        );
 
-      case 'media':
+      case "media":
         return <h2>🖼 Media Center</h2>;
 
-      case 'policies':
+      case "policies":
         return <h2>📄 Policies & Knowledge</h2>;
 
-      case 'admin':
+      case "admin":
         return <h2>⚙️ Administration</h2>;
 
       default:
@@ -126,7 +137,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
 
   return (
     <div className={styles.appShell}>
-
       {/* HEADER */}
       <header className={styles.headerBar}>
         <div className={styles.headerLeft}>
@@ -137,33 +147,28 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
           </div>
         </div>
 
-        {/* <div className={styles.headerCenter}>
-          <input className={styles.searchBox} placeholder="Search" />
-        </div> */}
-<div className={styles.headerRight}>
-  <div className={styles.iconBtn}>
-    <Alert24Regular />
-    <span className={styles.badge}>3</span>
-  </div>
+        <div className={styles.headerRight}>
+          <div className={styles.iconBtn}>
+            <Alert24Regular />
+            <span className={styles.badge}>3</span>
+          </div>
 
-  <div className={styles.iconBtn}>
-    <Grid24Regular />
-  </div>
+          <div className={styles.iconBtn}>
+            <Grid24Regular />
+          </div>
 
-  <div className={styles.iconBtn}>
-    <WeatherMoon24Regular />
-  </div>
+          <div className={styles.iconBtn}>
+            <WeatherMoon24Regular />
+          </div>
 
-  <div className={styles.avatar}>
-    {props.userDisplayName?.charAt(0)}
-  </div>
-</div>
-
+          <div className={styles.avatar}>
+            {props.userDisplayName?.charAt(0)}
+          </div>
+        </div>
       </header>
 
       {/* BODY */}
       <div className={styles.layout}>
-
         {/* SIDEBAR */}
         <aside className={styles.sideNav}>
           <nav className={styles.menu}>
@@ -171,7 +176,7 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
               <div
                 key={item.key}
                 className={`${styles.menuItem} ${
-                  activeMenu === item.key ? styles.active : ''
+                  activeMenu === item.key ? styles.active : ""
                 }`}
                 onClick={() => setActiveMenu(item.key)}
               >
@@ -189,75 +194,10 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
         </aside>
 
         {/* CONTENT */}
-        <main className={styles.content}>
-          {renderContent()}
-        </main>
-
+        <main className={styles.content}>{renderContent()}</main>
       </div>
-
-      {/* FOOTER */}
-<footer className={styles.footer}>
-  <div className={styles.footerInner}>
-
-    {/* Brand */}
-    <div className={styles.footerCol}>
-      <div className={styles.footerBrand}>
-        <span className={styles.footerLogo}>SF</span>
-        <h4>Service Foods</h4>
-      </div>
-      <p>
-        Your corporate intranet portal for seamless communication
-        and collaboration.
-      </p>
-
-      <div className={styles.socialIcons}>
-        <span>f</span>
-        <span>𝕏</span>
-        <span>in</span>
-        <span>◎</span>
-      </div>
-    </div>
-
-    {/* Quick Links */}
-    <div className={styles.footerCol}>
-      <h5>Quick Links</h5>
-      <ul>
-        <li>About Us</li>
-        <li>News & Updates</li>
-        <li>Events</li>
-        <li>Employee Directory</li>
-        <li>Policies</li>
-      </ul>
-    </div>
-
-    {/* Resources */}
-    <div className={styles.footerCol}>
-      <h5>Resources</h5>
-      <ul>
-        <li>FAQs</li>
-        <li>Knowledge Base</li>
-        <li>Submit Feedback</li>
-        <li>Quick Links</li>
-        <li>Video Library</li>
-      </ul>
-    </div>
-
-    {/* Contact */}
-    <div className={styles.footerCol}>
-      <h5>Contact</h5>
-      <ul className={styles.contactList}>
-        <li>📍 123 Business Avenue<br />New York, NY 10001</li>
-        <li>📞 +1 (555) 123-4567</li>
-        <li>✉ info@samplework.com</li>
-      </ul>
-    </div>
-
-  </div>
-</footer>
-
     </div>
   );
 };
-
 
 export default SfDemo;
