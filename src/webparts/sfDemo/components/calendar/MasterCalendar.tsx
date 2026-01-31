@@ -29,10 +29,9 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
         `&$filter=EventDate ge datetime'${startDate}' and EventDate le datetime'${endDate}'`;
       const response: SPHttpClientResponse =
         await props.spHttpClient.get(url, SPHttpClient.configurations.v1);
-
       const data = await response.json();
       const mapped: IEvent[] = data.value.map((item: any) => {
-        const eventDate = new Date(item.EventDate);
+        const eventDate = item.EventDate;
 
         return {
           date: eventDate,
@@ -57,8 +56,9 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
 
   const renderEvent = (day: Date): JSX.Element | null => {
     for (let i = 0; i < events.length; i++) {
-      
-      if (events[i].date.getTime() === day.getTime()) {
+      const rawDate = events[i].date;
+      const evtDate = rawDate instanceof Date ? rawDate : new Date(rawDate);
+      if (evtDate.toDateString() === day.toDateString()) {
         const evt = events[i];
         return (
           <div
@@ -79,37 +79,37 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
   };
 
   const renderDays = (): JSX.Element[] => {
-  const result: JSX.Element[] = [];
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayOfMonth = new Date(year, month, 1).getDay();
+    const result: JSX.Element[] = [];
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDayOfMonth = new Date(year, month, 1).getDay();
 
-  // Add blank cells before day 1
-  for (let i = 0; i < firstDayOfMonth; i++) {
-    result.push(
-      <div key={`empty-${i}`} className={styles.emptyDay}></div>
-    );
-  }
+    // Add blank cells before day 1
+    for (let i = 0; i < firstDayOfMonth; i++) {
+      result.push(
+        <div key={`empty-${i}`} className={styles.emptyDay}></div>
+      );
+    }
 
-  // Add actual days
-  for (let day = 1; day <= daysInMonth; day++) {
-    result.push(
-      <div
-        key={day}
-        className={
-          day === selectedDay
-            ? `${styles.day} ${styles.selected}`
-            : styles.day
-        }
-        onClick={() => setSelectedDay(day)}
-      >
-        <span className={styles.date}>{day}</span>
-        {renderEvent(new Date(year, month, day))}
-      </div>
-    );
-  }
+    // Add actual days
+    for (let day = 1; day <= daysInMonth; day++) {
+      result.push(
+        <div
+          key={day}
+          className={
+            day === selectedDay
+              ? `${styles.day} ${styles.selected}`
+              : styles.day
+          }
+          onClick={() => setSelectedDay(day)}
+        >
+          <span className={styles.date}>{day}</span>
+          {renderEvent(new Date(year, month, day))}
+        </div>
+      );
+    }
 
-  return result;
-};
+    return result;
+  };
 
   const goPrevMonth = (): void => {
     if (month === 0) {
