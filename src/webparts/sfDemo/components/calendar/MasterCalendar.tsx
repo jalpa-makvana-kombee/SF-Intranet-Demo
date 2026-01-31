@@ -30,6 +30,7 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
       const response: SPHttpClientResponse =
         await props.spHttpClient.get(url, SPHttpClient.configurations.v1);
       const data = await response.json();
+
       const mapped: IEvent[] = data.value.map((item: any) => {
         const eventDate = item.EventDate;
 
@@ -51,7 +52,7 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
   };
 
   React.useEffect(() => {
-    loadEvents();
+    loadEvents(); //Run this method when month or year changes
   }, [month, year]);
 
   const renderEvent = (day: Date): JSX.Element | null => {

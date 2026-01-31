@@ -2,6 +2,7 @@ import * as React from "react";
 import styles from "./SfDemo.module.scss";
 import { ISfDemoProps } from "./ISfDemoProps";
 import MasterCalendar from "./calendar/MasterCalendar";
+import UpComingEvents from "./calendar/UpcomingEvents";
 
 import {
   Home24Regular,
@@ -36,7 +37,8 @@ const menuItems: IMenuItem[] = [
   { key: "home", title: "Home", icon: <Home24Regular />, hasChildren: false },
   { key: "about", title: "About the Company", icon: <Info24Regular />, hasChildren: true },
   { key: "info", title: "Information", icon: <Document24Regular />, hasChildren: true },
-  { key: "events", title: "Events & Calendar", icon: <Calendar24Regular />, hasChildren: true },
+  { key: "masterCalendar", title: "Master Calendar", icon: <Calendar24Regular />, hasChildren: true },
+  { key: "upComingEvents", title: "Upcoming Events", icon: <Calendar24Regular />, hasChildren: true },
   { key: "people", title: "People", icon: <People24Regular />, hasChildren: true },
   { key: "media", title: "Media Center", icon: <Folder24Regular />, hasChildren: true },
   { key: "policies", title: "Policies & Knowledge", icon: <Document24Regular />, hasChildren: true },
@@ -113,9 +115,16 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
       case "people":
         return <h2>👥 People Directory</h2>;
 
-      case "events":
-      return (
+      case "masterCalendar":
+        return (
           <MasterCalendar
+            siteUrl={props.context.pageContext.web.absoluteUrl}
+            spHttpClient={props.context.spHttpClient}
+          />
+        );
+      case "upComingEvents":
+        return (
+          <UpComingEvents
             siteUrl={props.context.pageContext.web.absoluteUrl}
             spHttpClient={props.context.spHttpClient}
           />
@@ -175,9 +184,8 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
             {menuItems.map(item => (
               <div
                 key={item.key}
-                className={`${styles.menuItem} ${
-                  activeMenu === item.key ? styles.active : ""
-                }`}
+                className={`${styles.menuItem} ${activeMenu === item.key ? styles.active : ""
+                  }`}
                 onClick={() => setActiveMenu(item.key)}
               >
                 <div className={styles.menuLeft}>

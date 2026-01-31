@@ -1,0 +1,115 @@
+.calendarContainer {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.header h2 {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tabs {
+  display: flex;
+  gap: 25px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 25px;
+}
+
+.tab {
+  padding: 12px 0;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.active {
+  color: #8b6f47;
+  border-bottom: 2px solid #8b6f47;
+  font-weight: 500;
+}
+
+.eventCard {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.dateBox {
+  text-align: center;
+  width: 70px;
+}
+
+.date {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.month {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.eventDetails {
+  flex: 1;
+  padding: 0 20px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meta {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.meeting {
+  background: #e0edff;
+  color: #2563eb;
+}
+
+.webinar {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.retreat {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.social {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+.rsvpBtn {
+  background: #8b6f47;
+  color: #ffffff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.icon {
+  margin-right: 8px;
+  font-size: 20px;
+  vertical-align: middle;
+}
