@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  background: #f9fafb;
+  margin: 0;
+  padding: 30px;
+  color: #1f2937;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* Header */
+.header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.header p {
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0 30px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: 8px;
+}
+
+.filter {
+  padding: 6px 16px;
+  background: #f3f4f6;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filter.active {
+  background: #8b6f47;
+  color: white;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Dots */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot.national {
+  background: #facc15;
+}
+
+.dot.regional {
+  background: #a855f7;
+}
+
+.dot.company {
+  background: #8b6f47;
+}
+
+.dot.optional {
+  background: #3b82f6;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 22px;
+}
+
+/* Month Card */
+.month {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Month Header */
+.monthTitle {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+/* Dark Month (March style) */
+.month-title.dark {
+  background: #8b6f47;
+  color: white;
+}
+
+/* Holiday Pill */
+.holiday {
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.holiday div {
+  display: flex;
+  flex-direction: column;
+}
+
+.holiday strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.holiday span {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+/* Light Holiday */
+.holiday.soft {
+  background: #f3f0e6;
+}
+
+/* Dark Holiday */
+.holiday.dark {
+  background: #8b6f47;
+  color: white;
+}
+
+.holiday.dark span {
+  color: #e5e7eb;
+}
+
+/* No Holidays */
+.noHolidays {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 13px;
+  padding: 30px 0;
+}

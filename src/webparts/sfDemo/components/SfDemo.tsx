@@ -3,6 +3,7 @@ import styles from "./SfDemo.module.scss";
 import { ISfDemoProps } from "./ISfDemoProps";
 import MasterCalendar from "./calendar/MasterCalendar";
 import UpComingEvents from "./calendar/UpcomingEvents";
+import HolidayCalendar from "./calendar/HolidayCalendar";
 
 import {
   Home24Regular,
@@ -39,6 +40,7 @@ const menuItems: IMenuItem[] = [
   { key: "info", title: "Information", icon: <Document24Regular />, hasChildren: true },
   { key: "masterCalendar", title: "Master Calendar", icon: <Calendar24Regular />, hasChildren: true },
   { key: "upComingEvents", title: "Upcoming Events", icon: <Calendar24Regular />, hasChildren: true },
+  { key: "holidayCalendar", title: "Holiday Calendar", icon: <WeatherMoon24Regular />, hasChildren: true },
   { key: "people", title: "People", icon: <People24Regular />, hasChildren: true },
   { key: "media", title: "Media Center", icon: <Folder24Regular />, hasChildren: true },
   { key: "policies", title: "Policies & Knowledge", icon: <Document24Regular />, hasChildren: true },
@@ -125,6 +127,14 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
       case "upComingEvents":
         return (
           <UpComingEvents
+            siteUrl={props.context.pageContext.web.absoluteUrl}
+            spHttpClient={props.context.spHttpClient}
+          />
+        );
+
+      case "holidayCalendar":
+        return (
+          <HolidayCalendar
             siteUrl={props.context.pageContext.web.absoluteUrl}
             spHttpClient={props.context.spHttpClient}
           />
