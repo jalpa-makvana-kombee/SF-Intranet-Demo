@@ -24,9 +24,10 @@ const HolidayCalendar: React.FC<IHolidayCalendarProps> = (props) => {
         const url = `${props.siteUrl}/_api/web/lists(guid'2076a98e-c05c-490b-b174-488e2aa6c722')/items`;
         const response: SPHttpClientResponse =
             await props.spHttpClient.get(url, SPHttpClient.configurations.v1);
-
+debugger
         const data = await response.json();
         const holidays = data.value.filter((x: ISharePointEvent) => x.EventType1 === "Holiday");
+        debugger
         setEvents(holidays);
     };
 
