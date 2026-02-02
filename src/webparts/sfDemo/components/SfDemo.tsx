@@ -3,6 +3,8 @@ import styles from './SfDemo.module.scss';
 import { ISfDemoProps } from './ISfDemoProps';
 import MasterCalendar from "./calendar/MasterCalendar";
 import UpComingEvents from "./calendar/UpcomingEvents";
+
+
 import HolidayCalendar from "./calendar/HolidayCalendar";
 
 import {
@@ -109,7 +111,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
 
   /* ---------- CONTENT ---------- */
   const renderContent = () => {
-    debugger
     switch (activeMenu) {
       case 'home':
         return (
@@ -168,25 +169,29 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
       case 'news':
         return <h2>📰 News Archive</h2>;
 
+      // You can convert these later to PnP if needed
       case 'masterCalendar':
         return (
           <MasterCalendar
             siteUrl={props.context.pageContext.web.absoluteUrl}
-            spHttpClient={props.context.spHttpClient}
+            sp={props.sp}
           />
         );
+
       case 'upComingEvents':
         return (
           <UpComingEvents
             siteUrl={props.context.pageContext.web.absoluteUrl}
-            spHttpClient={props.context.spHttpClient}
+            sp={props.sp}
           />
         );
+
+      // ✅ FIXED — PnPjs Injection
       case 'holidayCalendar':
         return (
           <HolidayCalendar
             siteUrl={props.context.pageContext.web.absoluteUrl}
-            spHttpClient={props.context.spHttpClient}
+            sp={props.sp}
           />
         );
 
@@ -231,7 +236,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
             {props.userDisplayName?.charAt(0)}
           </div>
         </div>
-
       </header>
 
       {/* ---------- BODY ---------- */}
@@ -296,11 +300,10 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
 
       </div>
 
-      {/* FOOTER */}
+      {/* ---------- FOOTER ---------- */}
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
 
-          {/* Brand */}
           <div className={styles.footerCol}>
             <div className={styles.footerBrand}>
               <span className={styles.footerLogo}>SF</span>
@@ -319,7 +322,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
             </div>
           </div>
 
-          {/* Quick Links */}
           <div className={styles.footerCol}>
             <h5>Quick Links</h5>
             <ul>
@@ -331,7 +333,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
             </ul>
           </div>
 
-          {/* Resources */}
           <div className={styles.footerCol}>
             <h5>Resources</h5>
             <ul>
@@ -343,7 +344,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
             </ul>
           </div>
 
-          {/* Contact */}
           <div className={styles.footerCol}>
             <h5>Contact</h5>
             <ul className={styles.contactList}>
@@ -359,6 +359,5 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
     </div>
   );
 };
-
 
 export default SfDemo;

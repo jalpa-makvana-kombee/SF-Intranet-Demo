@@ -1,11 +1,15 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import styles from "./UpComingEvents.module.scss";
-import { SPHttpClient, SPHttpClientResponse } from "@microsoft/sp-http";
+// import { SPHttpClient, SPHttpClientResponse } from "@microsoft/sp-http";
+import { SPFI } from "@pnp/sp";
+import "@pnp/sp/webs";
+import "@pnp/sp/lists";
+import "@pnp/sp/items";
 
 interface IUpComingEventsProps {
   siteUrl: string;
-  spHttpClient: SPHttpClient;
+  sp: SPFI;
 }
 
 interface IEvent {
@@ -27,40 +31,31 @@ const UpComingEvents: React.FC<IUpComingEventsProps> = (props) => {
   // -------------------------
   const loadEvents = async (): Promise<void> => {
     try {
-      // const today = new Date().toISOString();
-      debugger
-      const url =
-        `${props.siteUrl}/_api/web/lists(guid'${LIST_GUID}')/items`;
-      //  +
-      // `?$select=Id,Title,Description,EventDate,EventType,Venue` +
-      // `&$filter=EventDate ge datetime'${today}'` +
-      // `&$orderby=EventDate asc`;
-
-      const response: SPHttpClientResponse =
-        await props.spHttpClient.get(url, SPHttpClient.configurations.v1);
-
-      const data = await response.json();
-      debugger
-
       const today = new Date();
-      today.setHours(0, 0, 0, 0); // normalize to start of today
+      today.setHours(0, 0, 0, 0);
+      const todayIso = today.toISOString();
 
-      const mapped: IEvent[] = data.value
-        .filter((item: any) => {
-          if (item.EventType1 !== "Event") return false;
+      const items = await props.sp.web.lists
+        .getById(LIST_GUID)
+        .items.select(
+          "Id",
+          "Title",
+          "Description",
+          "EventDate",
+          "EventType1",
+          "Vanue" // Note: Check if field name is Vanue or Venue. It was Vanue in original code.
+        )
+        .filter(`EventDate ge datetime'${todayIso}' and EventType1 eq 'Event'`)
+        .orderBy("EventDate", true)();
 
-          const eventDate = new Date(item.EventDate);
-          return eventDate >= today; // keep only today + future
-        })
-        .map((item: any) => ({
-          id: item.Id,
-          title: item.Title,
-          description: item.Description || "",
-          eventDate: new Date(item.EventDate),
-          eventType: item.EventType1,
-          venue: item.Vanue || "—"
-        }));
-      mapped.sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime());
+      const mapped: IEvent[] = items.map((item: any) => ({
+        id: item.Id,
+        title: item.Title,
+        description: item.Description || "",
+        eventDate: new Date(item.EventDate),
+        eventType: item.EventType1,
+        venue: item.Vanue || "—"
+      }));
 
       setEvents(mapped);
     } catch (error) {
@@ -76,19 +71,19 @@ const UpComingEvents: React.FC<IUpComingEventsProps> = (props) => {
   // DATE FORMATTERS
   // -------------------------
   const formatDay = (date: Date) =>
-  date.getDate();
+    date.getDate();
 
-const formatMonth = (date: Date) =>
-  date
-    .toLocaleString("en-US", { month: "short" })
-    .toUpperCase();
+  const formatMonth = (date: Date) =>
+    date
+      .toLocaleString("en-US", { month: "short" })
+      .toUpperCase();
 
-const formatTime = (date: Date) =>
-  date.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true
-  });
+  const formatTime = (date: Date) =>
+    date.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    });
 
   return (
     <div className={styles.calendarContainer}>

@@ -1,6 +1,11 @@
 import * as React from "react";
 import styles from "./MasterCalendar.module.scss";
-import { SPHttpClient, SPHttpClientResponse } from "@microsoft/sp-http";
+// import { SPHttpClient, SPHttpClientResponse } from "@microsoft/sp-http";
+import { SPFI } from "@pnp/sp";
+import "@pnp/sp/webs";
+import "@pnp/sp/lists";
+import "@pnp/sp/items";
+// import { ISharePointEvent } from "./ISharePointEvent";
 
 interface IEvent {
   date: Date;
@@ -10,7 +15,7 @@ interface IEvent {
 
 interface IMasterCalendarProps {
   siteUrl: string;
-  spHttpClient: SPHttpClient;
+  sp: SPFI;
 }
 const days: string[] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
@@ -23,15 +28,18 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
     try {
       const startDate = new Date(year, month, 1).toISOString();
       const endDate = new Date(year, month + 1, 0).toISOString();
-      const url =
-        `${props.siteUrl}/_api/web/lists(guid'2076a98e-c05c-490b-b174-488e2aa6c722')/items`;
-      +
-        `&$filter=EventDate ge datetime'${startDate}' and EventDate le datetime'${endDate}'`;
-      const response: SPHttpClientResponse =
-        await props.spHttpClient.get(url, SPHttpClient.configurations.v1);
-      const data = await response.json();
 
-      const mapped: IEvent[] = data.value.map((item: any) => {
+      const items = await props.sp.web.lists
+        .getById("2076a98e-c05c-490b-b174-488e2aa6c722")
+        .items.select(
+          "Id",
+          "Title",
+          "EventDate",
+          "EventType1"
+        )
+        .filter(`EventDate ge datetime'${startDate}' and EventDate le datetime'${endDate}'`)();
+
+      const mapped: IEvent[] = items.map((item: any) => {
         const eventDate = item.EventDate;
 
         return {

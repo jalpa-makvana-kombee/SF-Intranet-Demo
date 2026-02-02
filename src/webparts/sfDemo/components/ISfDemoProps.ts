@@ -1,13 +1,22 @@
+// // export interface ISfDemoProps {
+// //   description: string;
+// //   isDarkTheme: boolean;
+// //   environmentMessage: string;
+// //   hasTeamsContext: boolean;
+// //   userDisplayName: string;
+// // }
+// import { WebPartContext } from "@microsoft/sp-webpart-base";
+
 // export interface ISfDemoProps {
-//   description: string;
-//   isDarkTheme: boolean;
-//   environmentMessage: string;
-//   hasTeamsContext: boolean;
 //   userDisplayName: string;
+//   context: WebPartContext;
 // }
-import { WebPartContext } from "@microsoft/sp-webpart-base";
+
+
+import { SPFI } from "@pnp/sp";
 
 export interface ISfDemoProps {
+  context: any;
   userDisplayName: string;
-  context: WebPartContext;
+  sp: SPFI;
 }
