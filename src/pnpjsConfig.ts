@@ -7,6 +7,7 @@ import "@pnp/sp/lists";
 import "@pnp/sp/items";
 import "@pnp/sp/files";
 import "@pnp/sp/folders";
+import "@pnp/sp/fields";
 
 let _sp: SPFI | null = null;
 

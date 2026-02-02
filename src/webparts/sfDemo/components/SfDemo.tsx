@@ -37,9 +37,10 @@ interface IMenuItem {
 }
 interface IGalleryItem {
   Id: number;
-  FileRef: string;
-  FileLeafRef: string;
+  Title: string;
+  Thumbnail?: any;
 }
+
 /* ---------- MENU DATA ---------- */
 const menuItems: IMenuItem[] = [
   { key: 'home', title: 'Home', icon: <Home24Regular /> },
@@ -108,26 +109,23 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
   const [activeMenu, setActiveMenu] = React.useState<string>('home');
   const [expandedMenu, setExpandedMenu] = React.useState<string | null>(null);
   const [galleryItems, setGalleryItems] = React.useState<IGalleryItem[]>([]);
-  const [loadingGallery, setLoadingGallery] = React.useState<boolean>(false);
+  const sp = getSP();
+
 
   const loadGallery = async (): Promise<void> => {
     try {
-      setLoadingGallery(true);
-      const sp = getSP();
-
       const items = await sp.web.lists
-        .getByTitle("MediaCenter") // document library name
+        .getByTitle("MediaCenter")
         .items
-        .select("Id", "FileRef", "FileLeafRef")
-        .filter("FSObjType eq 0")(); // files only
+        .select("Id", "Title", "Thumbnail")();
 
+      console.log("Gallery items:", items);
       setGalleryItems(items);
     } catch (err) {
       console.error("Gallery load error", err);
-    } finally {
-      setLoadingGallery(false);
     }
   };
+
 
 
   React.useEffect(() => {
@@ -181,42 +179,87 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
             </div>
           </>
         );
-      case "photoGallery":
-        return (
-          <>
-            <h2>🖼 Photo Gallery</h2>
 
-            {loadingGallery && <p>Loading images...</p>}
+      case "photoGallery":
+        const webServerRelativeUrl = props.context.pageContext.web.serverRelativeUrl;
+
+
+        return (
+          <div>
+            <h2 style={{ textAlign: "center", marginBottom: "16px" }}>
+              📸 Photo Gallery
+            </h2>
 
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-                gap: "16px",
-                marginTop: "16px"
+                gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                gap: "16px"
               }}
             >
-              {galleryItems.map((item) => (
-                <div key={item.Id}>
-                  <img
-                    src={item.FileRef}
-                    alt={item.FileLeafRef}
-                    style={{
-                      width: "100%",
-                      height: "140px",
-                      objectFit: "cover",
-                      borderRadius: "8px"
-                    }}
-                  />
+              {galleryItems.map(item => {
+                let imageUrl = "";
 
-                  <p style={{ fontSize: "12px", textAlign: "center" }}>
-                    {item.FileLeafRef}
-                  </p>
-                </div>
-              ))}
+                if (item.Thumbnail && webServerRelativeUrl) {
+                  try {
+                    const thumb =
+                      typeof item.Thumbnail === "string"
+                        ? JSON.parse(item.Thumbnail)
+                        : item.Thumbnail;
+
+                    if (thumb?.fileName) {
+                      imageUrl = `${webServerRelativeUrl}/Lists/MediaCenter/Attachments/${item.Id}/${thumb.fileName}`;
+                    }
+                  } catch {
+                    console.warn("Thumbnail parse failed", item.Thumbnail);
+                  }
+                }
+
+                return (
+                  <div
+                    key={item.Id}
+                    style={{
+                      border: "1px solid #e1e1e1",
+                      borderRadius: "10px",
+                      overflow: "hidden",
+                      background: "#fff"
+                    }}
+                  >
+                    {imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt={item.Title}
+                        style={{
+                          width: "100%",
+                          height: "150px",
+                          objectFit: "cover"
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          height: "150px",
+                          background: "#f2f2f2",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          color: "#999"
+                        }}
+                      >
+                        No Image
+                      </div>
+                    )}
+
+                    <div style={{ padding: "10px", textAlign: "center" }}>
+                      <strong>{item.Title}</strong>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </>
+          </div>
         );
+
 
       case 'companyOverview':
         return <h2>🏢 Company Overview</h2>;
