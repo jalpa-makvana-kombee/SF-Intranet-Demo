@@ -4,10 +4,13 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 
 import SfDemo from './components/SfDemo';
 import { ISfDemoProps } from './components/ISfDemoProps';
-import { getSP } from "../../pnpjsConfig";
-import { sp } from "@pnp/sp/presets/all";
+import { spfi, SPFI } from "@pnp/sp";
+import { SPFx } from "@pnp/sp/behaviors/spfx";
+import "@pnp/sp/webs";
+import "@pnp/sp/lists";
+import "@pnp/sp/items";
 
-
+export let sp: SPFI;
 
 export default class SfDemoWebPart extends BaseClientSideWebPart<any> {
 
@@ -20,13 +23,12 @@ export default class SfDemoWebPart extends BaseClientSideWebPart<any> {
         environmentMessage: this._getEnvironmentMessage(),
         hasTeamsContext: !!this.context.sdks.microsoftTeams,
         context: this.context,
-        userDisplayName: this.context.pageContext.user.displayName
+        userDisplayName: this.context.pageContext.user.displayName,
       }
     );
 
     ReactDom.render(element, this.domElement);
   }
-
   private _isDarkTheme(): boolean {
     return false;
   }
@@ -37,6 +39,7 @@ export default class SfDemoWebPart extends BaseClientSideWebPart<any> {
 
   protected async onInit(): Promise<void> {
     await super.onInit();
-    getSP(this.context);
+
+    sp = spfi().using(SPFx(this.context));
   }
 }

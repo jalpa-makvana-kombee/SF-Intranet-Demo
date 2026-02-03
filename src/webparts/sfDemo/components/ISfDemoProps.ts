@@ -7,4 +7,5 @@ export interface ISfDemoProps {
   hasTeamsContext: boolean;
   context: WebPartContext;
   userDisplayName: string;
+
 }

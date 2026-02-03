@@ -1,7 +1,7 @@
 import * as React from 'react';
 import styles from './SfDemo.module.scss';
 import { ISfDemoProps } from './ISfDemoProps';
-import { getSP } from '../../../pnpjsConfig';
+import { sp } from "../SfDemoWebPart";
 
 import {
   Home24Regular,
@@ -110,8 +110,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
   const [activeMenu, setActiveMenu] = React.useState<string>('home');
   const [expandedMenu, setExpandedMenu] = React.useState<string | null>(null);
   const [galleryItems, setGalleryItems] = React.useState<IGalleryItem[]>([]);
-  const sp = getSP();
-
 
   const loadGallery = async (): Promise<void> => {
     try {
@@ -119,7 +117,7 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
         .getByTitle("MediaCenter")
         .items
         .select("Id", "Title", "Thumbnail", "PublishDate")();
-
+        
       console.log("Gallery items:", items);
       setGalleryItems(items);
     } catch (err) {
