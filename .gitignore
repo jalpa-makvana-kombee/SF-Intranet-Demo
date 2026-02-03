@@ -54,3 +54,5 @@ obj
 .cache/
 .spfx/
 Thumbs.db
+
+.history/
