@@ -32,6 +32,12 @@
         "id": "45b4f7fd-ce7b-48f7-9bbf-0e7deac55ccd",
         "version": "1.0.0.0"
       }
+    ],
+    "webApiPermissionRequests": [
+      {
+        "resource": "Microsoft Graph",
+        "scope": "User.Read.All"
+      }
     ]
   },
   "paths": {

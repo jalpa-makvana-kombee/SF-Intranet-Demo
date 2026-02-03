@@ -28,9 +28,10 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
     try {
       const startDate = new Date(year, month, 1).toISOString();
       const endDate = new Date(year, month + 1, 0).toISOString();
-
+debugger
       const items = await props.sp.web.lists
-        .getById("2076a98e-c05c-490b-b174-488e2aa6c722")
+        // .getById("2076a98e-c05c-490b-b174-488e2aa6c722")
+        .getByTitle("MasterCalendar")
         .items.select(
           "Id",
           "Title",
@@ -60,8 +61,16 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
   };
 
   React.useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadEvents(); //Run this method when month or year changes
   }, [month, year]);
+
+  const compoundText = (text: string): string => {
+    if (text.length > 30) {
+      return text.substring(0, 30) + "...";
+    }
+    return text;
+  };
 
   const renderEvent = (day: Date): JSX.Element | null => {
     for (let i = 0; i < events.length; i++) {
@@ -95,7 +104,7 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
     // Add blank cells before day 1
     for (let i = 0; i < firstDayOfMonth; i++) {
       result.push(
-        <div key={`empty-${i}`} className={styles.emptyDay}></div>
+        <div key={`empty-${i}`} className={styles.emptyDay} />
       );
     }
 
@@ -154,13 +163,6 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
     return names[month] + " " + year;
   };
 
-  const compoundText = (text: string): string => {
-    if (text.length > 30) {
-      return text.substring(0, 30) + "...";
-    }
-    return text;
-  };
-
   return (
     <div className={styles.calendarContainer}>
       {/* Header */}
@@ -191,10 +193,10 @@ const MasterCalendar: React.FC<IMasterCalendarProps> = (props) => {
 
         <div className={styles.legend}>
           <span>
-            <i className={`${styles.dot} ${styles.eventDot}`}></i> Events
+            <i className={`${styles.dot} ${styles.eventDot}`} /> Events
           </span>
           <span>
-            <i className={`${styles.dot} ${styles.holidayDot}`}></i> Holidays
+            <i className={`${styles.dot} ${styles.holidayDot}`} /> Holidays
           </span>
         </div>
       </div>

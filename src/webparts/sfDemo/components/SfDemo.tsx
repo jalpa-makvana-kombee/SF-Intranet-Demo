@@ -6,6 +6,7 @@ import UpComingEvents from "./calendar/UpcomingEvents";
 
 
 import HolidayCalendar from "./calendar/HolidayCalendar";
+import { PeopleDirectory } from "./PeopleDirectory";
 
 import {
   Home24Regular,
@@ -111,6 +112,7 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
 
   /* ---------- CONTENT ---------- */
   const renderContent = () => {
+  // : JSX.Element | null => {
     switch (activeMenu) {
       case 'home':
         return (
@@ -196,7 +198,9 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
         );
 
       case 'people':
-        return <h2>👥 People Directory</h2>;
+        return (
+          <PeopleDirectory context={props.context} />
+        );
 
       case 'media':
         return <h2>🖼 Media Center</h2>;

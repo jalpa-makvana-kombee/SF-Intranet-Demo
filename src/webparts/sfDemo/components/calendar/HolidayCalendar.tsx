@@ -46,6 +46,7 @@ const HolidayCalendar: React.FC<IHolidayCalendarProps> = (props) => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadHolidays();
   }, []);
 

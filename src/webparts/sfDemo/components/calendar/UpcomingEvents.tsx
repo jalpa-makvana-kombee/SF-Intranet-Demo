@@ -48,6 +48,7 @@ const UpComingEvents: React.FC<IUpComingEventsProps> = (props) => {
         .filter(`EventDate ge datetime'${todayIso}' and EventType1 eq 'Event'`)
         .orderBy("EventDate", true)();
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const mapped: IEvent[] = items.map((item: any) => ({
         id: item.Id,
         title: item.Title,
@@ -64,21 +65,22 @@ const UpComingEvents: React.FC<IUpComingEventsProps> = (props) => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
     loadEvents();
   }, []);
 
   // -------------------------
   // DATE FORMATTERS
   // -------------------------
-  const formatDay = (date: Date) =>
+  const formatDay = (date: Date): number =>
     date.getDate();
 
-  const formatMonth = (date: Date) =>
+  const formatMonth = (date: Date): string =>
     date
       .toLocaleString("en-US", { month: "short" })
       .toUpperCase();
 
-  const formatTime = (date: Date) =>
+  const formatTime = (date: Date): string =>
     date.toLocaleTimeString("en-IN", {
       hour: "2-digit",
       minute: "2-digit",
@@ -106,7 +108,6 @@ const UpComingEvents: React.FC<IUpComingEventsProps> = (props) => {
 
       {/* Event Cards */}
       {events.map((event) => (
-
         <div className={styles.eventCard} key={event.id}>
 
           <div className={styles.dateBox}>
