@@ -131,7 +131,6 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
     }
   }, [activeMenu]);
 
-
   /* ---------- CONTENT ---------- */
   const renderContent = () => {
     switch (activeMenu) {
