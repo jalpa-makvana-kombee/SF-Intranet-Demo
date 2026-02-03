@@ -117,15 +117,13 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
         .getByTitle("MediaCenter")
         .items
         .select("Id", "Title", "Thumbnail", "PublishDate")();
-        
+
       console.log("Gallery items:", items);
       setGalleryItems(items);
     } catch (err) {
       console.error("Gallery load error", err);
     }
   };
-
-
 
   React.useEffect(() => {
     if (activeMenu === 'photoGallery') {
