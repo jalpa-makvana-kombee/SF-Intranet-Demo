@@ -5,6 +5,8 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import SfDemo from './components/SfDemo';
 import { ISfDemoProps } from './components/ISfDemoProps';
 import { getSP } from "../../pnpjsConfig";
+import { sp } from "@pnp/sp/presets/all";
+
 
 
 export default class SfDemoWebPart extends BaseClientSideWebPart<any> {

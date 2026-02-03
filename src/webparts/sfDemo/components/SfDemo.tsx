@@ -39,6 +39,7 @@ interface IGalleryItem {
   Id: number;
   Title: string;
   Thumbnail?: any;
+  PublishDate?: string;
 }
 
 /* ---------- MENU DATA ---------- */
@@ -117,7 +118,7 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
       const items = await sp.web.lists
         .getByTitle("MediaCenter")
         .items
-        .select("Id", "Title", "Thumbnail")();
+        .select("Id", "Title", "Thumbnail", "PublishDate")();
 
       console.log("Gallery items:", items);
       setGalleryItems(items);
@@ -252,6 +253,9 @@ const SfDemo: React.FC<ISfDemoProps> = (props) => {
 
                     <div style={{ padding: "10px", textAlign: "center" }}>
                       <strong>{item.Title}</strong>
+                    </div>
+                    <div style={{ padding: "10px", textAlign: "center" }}>
+                      {item.PublishDate ? new Date(item.PublishDate).toLocaleDateString() : ""}
                     </div>
                   </div>
                 );
