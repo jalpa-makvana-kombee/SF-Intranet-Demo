@@ -1,15 +1,43 @@
 import * as React from 'react';
+import { useState } from 'react';
 import { Badge } from "@/components/ui/Badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import { Heart } from "lucide-react";
+import { fetchEvents, fetchHolidays, fetchEmployees, IEvent, IHoliday, IEmployee } from '@/services/listService';
 
 export const UpcomingEvents = () => {
-    const events = [
-        { day: "8", month: "JAN", title: "New Product Launch", time: "09:00 | Conference Center" },
-        { day: "15", month: "JAN", title: "Delivery Route Expansion", time: "14:00 | Virtual", tag: "Virtual" },
-        { day: "28", month: "JAN", title: "Product Tasting Session", time: "08:00 | Mountain Resort" },
-        { day: "30", month: "JAN", title: "Chef Collaboration Event", time: "08:00 | Mountain Resort" },
-    ];
+    const [events, setEvents] = useState<IEvent[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    React.useEffect(() => {
+        const loadEvents = async () => {
+            try {
+                const data = await fetchEvents();
+                setEvents(data.slice(0, 4)); // Only top 4
+            } catch (err) {
+                console.error("Error loading events:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadEvents();
+    }, []);
+
+    const getDayMonth = (dateString: string) => {
+        const date = new Date(dateString);
+        return {
+            day: date.getDate(),
+            month: date.toLocaleString('en-US', { month: 'short' }).toUpperCase()
+        };
+    };
+
+    if (loading) {
+        return (
+            <div className="rounded-xl border border-border bg-card p-6 h-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-xl border border-border bg-card text-card-foreground p-6 h-full">
@@ -18,33 +46,64 @@ export const UpcomingEvents = () => {
                 <span className="text-sm text-gray-500 cursor-pointer hover:text-gray-900">View All</span>
             </div>
             <div className="space-y-6">
-                {events.map((event, idx) => (
-                    <div key={idx} className="flex gap-4">
-                        <div className="flex flex-col items-center justify-center rounded-lg bg-orange-50 px-3 py-2 text-center min-w-[50px]">
-                            <span className="text-lg font-bold text-[#8B7355]">{event.day}</span>
-                            <span className="text-[10px] font-bold uppercase text-[#8B7355]/70">{event.month}</span>
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-semibold">{event.title}</h4>
-                                {event.tag && <Badge variant="green" className="py-0 px-1 text-[10px] h-5">{event.tag}</Badge>}
+                {events.map((event) => {
+                    const { day, month } = getDayMonth(event.EventDate);
+                    return (
+                        <div key={event.Id} className="flex gap-4">
+                            <div className="flex flex-col items-center justify-center rounded-lg bg-orange-50 px-3 py-2 text-center min-w-[50px]">
+                                <span className="text-lg font-bold text-[#8B7355]">{day}</span>
+                                <span className="text-[10px] font-bold uppercase text-[#8B7355]/70">{month}</span>
                             </div>
-                            <p className="text-xs text-muted-foreground mt-0.5">{event.time}</p>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h4 className="text-sm font-semibold">{event.Title}</h4>
+                                    {event.IsVirtual && <Badge variant="green" className="py-0 px-1 text-[10px] h-5">Virtual</Badge>}
+                                </div>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                    {new Date(event.EventDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} | {event.Location || 'TBD'}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );
 };
 
 export const UpcomingHolidays = () => {
-    const holidays = [
-        { day: "1", month: "JAN", title: "New Year's Day", type: "National" },
-        { day: "14", month: "FEB", title: "Valentine's Day", type: "Optional" },
-        { day: "16", month: "FEB", title: "Presidents' Day", type: "National" },
-        { day: "8", month: "MAR", title: "International Women's Day", type: "Company" },
-    ];
+    const [holidays, setHolidays] = useState<IHoliday[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    React.useEffect(() => {
+        const loadHolidays = async () => {
+            try {
+                const data = await fetchHolidays();
+                setHolidays(data.slice(0, 4));
+            } catch (err) {
+                console.error("Error loading holidays:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadHolidays();
+    }, []);
+
+    const getDayMonth = (dateString: string) => {
+        const date = new Date(dateString);
+        return {
+            day: date.getDate(),
+            month: date.toLocaleString('en-US', { month: 'short' }).toUpperCase()
+        };
+    };
+
+    if (loading) {
+        return (
+            <div className="rounded-xl border border-border bg-card p-6 h-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-xl border border-border bg-card text-card-foreground p-6 h-full">
@@ -53,29 +112,53 @@ export const UpcomingHolidays = () => {
                 <span className="text-sm text-gray-500 cursor-pointer hover:text-gray-900">View All</span>
             </div>
             <div className="space-y-6">
-                {holidays.map((item, idx) => (
-                    <div key={idx} className="flex gap-4">
-                        <div className="flex flex-col items-center justify-center rounded-lg bg-[#8B7355] px-3 py-2 text-center min-w-[50px] text-white">
-                            <span className="text-lg font-bold">{item.day}</span>
-                            <span className="text-[10px] font-bold uppercase opacity-80">{item.month}</span>
+                {holidays.map((item) => {
+                    const { day, month } = getDayMonth(item.HolidayDate);
+                    return (
+                        <div key={item.Id} className="flex gap-4">
+                            <div className="flex flex-col items-center justify-center rounded-lg bg-[#8B7355] px-3 py-2 text-center min-w-[50px] text-white">
+                                <span className="text-lg font-bold">{day}</span>
+                                <span className="text-[10px] font-bold uppercase opacity-80">{month}</span>
+                            </div>
+                            <div>
+                                <h4 className="text-sm font-semibold text-slate-900">{item.Title}</h4>
+                                <Badge variant="secondary" className="mt-1 py-0 px-1.5 text-[10px] h-5 text-gray-500 font-normal bg-gray-100">{item.Type}</Badge>
+                            </div>
                         </div>
-                        <div>
-                            <h4 className="text-sm font-semibold text-slate-900">{item.title}</h4>
-                            <Badge variant="secondary" className="mt-1 py-0 px-1.5 text-[10px] h-5 text-gray-500 font-normal bg-gray-100">{item.type}</Badge>
-                        </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );
 };
 
 export const PeopleMilestones = () => {
-    const people = [
-        { name: "Jessica Thompson", role: "HR Director", date: "Jan 3", left: "353d", img: "https://i.pravatar.cc/100?img=5" },
-        { name: "Robert Martinez", role: "Sales Director", date: "Jan 8", left: "358d", img: "https://i.pravatar.cc/100?img=3" },
-        { name: "Amanda Lee", role: "Business Analyst", date: "Jan 12", left: "362d", img: "https://i.pravatar.cc/100?img=9" },
-    ];
+    const [people, setPeople] = useState<IEmployee[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    React.useEffect(() => {
+        const loadMilestones = async () => {
+            try {
+                const data = await fetchEmployees();
+                // Mocking milestone logic: just show first 3 for now as "Recent/Upcoming"
+                // In a real scenario, we'd filter by Birthday date
+                setPeople(data.slice(0, 3));
+            } catch (err) {
+                console.error("Error loading milestones:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadMilestones();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="rounded-xl border border-border bg-card p-6 h-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-xl border border-border bg-card text-card-foreground p-6 h-full">
@@ -91,20 +174,20 @@ export const PeopleMilestones = () => {
             </div>
 
             <div className="space-y-6">
-                {people.map((person, idx) => (
-                    <div key={idx} className="flex items-center justify-between">
+                {people.map((person) => (
+                    <div key={person.Id} className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <Avatar>
-                                <AvatarImage src={person.img} />
-                                <AvatarFallback>{person.name[0]}</AvatarFallback>
+                                <AvatarImage src={person.Image || `https://outlook.office365.com/owa/service.svc/s/GetPersonaPhoto?email=${person.Email}&UA=0&size=HR100x100`} />
+                                <AvatarFallback>{person.Title[0]}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-200">{person.name}</h4>
-                                <p className="text-xs text-gray-500 dark:text-slate-400">{person.date} • {person.role}</p>
+                                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-200">{person.Title}</h4>
+                                <p className="text-xs text-gray-500 dark:text-slate-400">{person.Department} • {person.Role}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-400 font-medium">{person.left}</span>
+                            <span className="text-xs text-gray-400 font-medium">Coming soon</span>
                             <Heart size={16} className="text-gray-300 cursor-pointer hover:text-red-500" />
                         </div>
                     </div>

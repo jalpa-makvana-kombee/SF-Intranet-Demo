@@ -13,7 +13,7 @@ const MediaCenter = lazy(() => import('@/pages/media/MediaCenter'));
 const EventsCalendar = lazy(() => import('@/pages/events/EventsCalendar'));
 const HolidayCalendar = lazy(() => import('@/pages/events/HolidayCalendar'));
 const MasterCalendar = lazy(() => import('@/pages/events/MasterCalendar'));
-const NotFound = lazy(() => import('@/pages/NotFound'));
+// const NotFound = lazy(() => import('@/pages/NotFound'));
 
 const PageLoader = () => (
     <div className="flex h-64 w-full items-center justify-center">

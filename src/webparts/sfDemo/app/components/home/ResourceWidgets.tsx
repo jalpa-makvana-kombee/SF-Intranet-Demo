@@ -1,21 +1,40 @@
-
 import * as React from 'react';
-import { FileText, Lock, Calendar, User, DollarSign, Laptop, Heart, Book, Headphones, ChevronDown } from "lucide-react";
-import type { ResourceItem, QuickLinkItem, FAQItem } from "./types";
+import { useState } from 'react';
+import * as LucideIcons from "lucide-react";
+import { FileText, ChevronDown } from "lucide-react";
+import { fetchResources, fetchQuickLinks, fetchFAQs, IResource, IQuickLink, IFAQ } from '@/services/listService';
 
-interface ResourcesWidgetProps {
-    items?: ResourceItem[];
-}
+const IconRenderer = ({ iconName, className, size = 16 }: { iconName: string, className?: string, size?: number }) => {
+    // @ts-ignore
+    const Icon = LucideIcons[iconName] || FileText;
+    return <Icon className={className} size={size} />;
+};
 
-export const ResourcesWidget = ({ items }: ResourcesWidgetProps) => {
-    // Default/Mock Data
-    const defaultResources: ResourceItem[] = [
-        { icon: FileText, label: "Employee Handbook" },
-        { icon: Lock, label: "Information Security Policy" },
-        { icon: Calendar, label: "Remote Work Policy" },
-    ];
+export const ResourcesWidget = () => {
+    const [resources, setResources] = useState<IResource[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const data = items || defaultResources;
+    React.useEffect(() => {
+        const loadResources = async () => {
+            try {
+                const data = await fetchResources();
+                setResources(data);
+            } catch (err) {
+                console.error("Error loading resources:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadResources();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="rounded-xl border border-border bg-card p-6 h-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-xl border border-border bg-card text-card-foreground p-6 h-full">
@@ -24,13 +43,13 @@ export const ResourcesWidget = ({ items }: ResourcesWidgetProps) => {
                 <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground">View all →</span>
             </div>
             <div className="space-y-4">
-                {data.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 cursor-pointer group transition-colors">
+                {resources.map((item, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-lg hover:bg-accent/50 cursor-pointer group transition-colors" onClick={() => item.Url && window.open(item.Url, '_blank')}>
                         <div className="flex items-center gap-3">
                             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100/50 text-[#8B7355]">
-                                <item.icon size={16} />
+                                <IconRenderer iconName={item.IconName} />
                             </div>
-                            <span className="font-medium text-sm">{item.label}</span>
+                            <span className="font-medium text-sm">{item.Title}</span>
                         </div>
                         <span className="text-muted-foreground group-hover:text-foreground">›</span>
                     </div>
@@ -40,21 +59,31 @@ export const ResourcesWidget = ({ items }: ResourcesWidgetProps) => {
     );
 };
 
-interface QuickLinksWidgetProps {
-    items?: QuickLinkItem[];
-}
+export const QuickLinksWidget = () => {
+    const [links, setLinks] = useState<IQuickLink[]>([]);
+    const [loading, setLoading] = useState(true);
 
-export const QuickLinksWidget = ({ items }: QuickLinksWidgetProps) => {
-    const defaultLinks: QuickLinkItem[] = [
-        { icon: User, label: "HR Portal" },
-        { icon: DollarSign, label: "Expense Reports" },
-        { icon: Laptop, label: "Learning Hub" },
-        { icon: Heart, label: "Benefits Portal" },
-        { icon: Book, label: "Company Wiki" },
-        { icon: Headphones, label: "IT Support" },
-    ];
+    React.useEffect(() => {
+        const loadLinks = async () => {
+            try {
+                const data = await fetchQuickLinks();
+                setLinks(data);
+            } catch (err) {
+                console.error("Error loading links:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadLinks();
+    }, []);
 
-    const data = items || defaultLinks;
+    if (loading) {
+        return (
+            <div className="rounded-xl border border-border bg-card p-6 h-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-xl border border-border bg-card text-card-foreground p-6 h-full">
@@ -63,12 +92,12 @@ export const QuickLinksWidget = ({ items }: QuickLinksWidgetProps) => {
                 <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground">View all →</span>
             </div>
             <div className="space-y-4">
-                {data.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 cursor-pointer transition-colors">
+                {links.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 cursor-pointer transition-colors" onClick={() => item.Url && window.open(item.Url, '_blank')}>
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100/50 text-[#8B7355]">
-                            <item.icon size={16} />
+                            <IconRenderer iconName={item.IconName} />
                         </div>
-                        <span className="font-medium text-sm">{item.label}</span>
+                        <span className="font-medium text-sm">{item.Title}</span>
                     </div>
                 ))}
             </div>
@@ -76,18 +105,31 @@ export const QuickLinksWidget = ({ items }: QuickLinksWidgetProps) => {
     );
 };
 
-interface FAQWidgetProps {
-    items?: FAQItem[];
-}
+export const FAQWidget = () => {
+    const [faqs, setFaqs] = useState<IFAQ[]>([]);
+    const [loading, setLoading] = useState(true);
 
-export const FAQWidget = ({ items }: FAQWidgetProps) => {
-    const defaultFaqs: FAQItem[] = [
-        { question: "How do I reset my password?", answer: "Visit the IT portal and click 'Forgot Password'..." },
-        { question: "Where can I find company policies?", answer: "All policies are available in the Resources section..." },
-        { question: "When do we receive Q1 bonuses?", answer: "Q1 bonuses are distributed in April..." },
-    ];
+    React.useEffect(() => {
+        const loadFaqs = async () => {
+            try {
+                const data = await fetchFAQs();
+                setFaqs(data);
+            } catch (err) {
+                console.error("Error loading FAQs:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadFaqs();
+    }, []);
 
-    const data = items || defaultFaqs;
+    if (loading) {
+        return (
+            <div className="rounded-xl border border-border bg-card p-6 h-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="rounded-xl border border-border bg-card text-card-foreground p-6 h-full">
@@ -96,14 +138,14 @@ export const FAQWidget = ({ items }: FAQWidgetProps) => {
                 <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground">View all →</span>
             </div>
             <div className="space-y-4">
-                {data.map((item, idx) => (
+                {faqs.map((item, idx) => (
                     <div key={idx} className="border-b border-border pb-4 last:border-0 last:pb-0">
                         <div className="flex items-center justify-between cursor-pointer group">
-                            <h4 className="font-semibold text-sm group-hover:text-[#8B7355] transition-colors">{item.question}</h4>
+                            <h4 className="font-semibold text-sm group-hover:text-[#8B7355] transition-colors">{item.Title}</h4>
                             <ChevronDown size={16} className="text-muted-foreground" />
                         </div>
                         <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                            {item.answer}
+                            {item.Answer}
                         </p>
                     </div>
                 ))}

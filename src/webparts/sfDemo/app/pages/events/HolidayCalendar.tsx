@@ -1,105 +1,9 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { cn } from "@/lib/utils";
+import { fetchHolidays, IHoliday } from '@/services/listService';
 
 type HolidayType = 'national' | 'regional' | 'company' | 'optional';
-
-interface Holiday {
-    name: string;
-    date: string;
-    type: HolidayType;
-}
-
-interface MonthHolidays {
-    month: string;
-    holidays: Holiday[];
-}
-
-const HOLIDAY_DATA: MonthHolidays[] = [
-    {
-        month: 'January',
-        holidays: [
-            { name: "New Year's Day", date: 'January 1', type: 'optional' },
-            { name: "Makar Sankranti", date: 'January 14', type: 'regional' },
-            { name: "Republic Day", date: 'January 26', type: 'national' },
-        ]
-    },
-    {
-        month: 'February',
-        holidays: [
-            { name: "Vasant Panchami", date: 'February 1', type: 'optional' },
-            { name: "Maha Shivaratri", date: 'February 15', type: 'national' },
-        ]
-    },
-    {
-        month: 'March',
-        holidays: [
-            { name: "Holi", date: 'March 4', type: 'national' },
-            { name: "Ram Navami", date: 'March 27', type: 'national' },
-        ]
-    },
-    {
-        month: 'April',
-        holidays: [
-            { name: "Eid-ul-Fitr", date: 'April 1', type: 'national' },
-            { name: "Ambedkar Jayanti", date: 'April 14', type: 'national' },
-            { name: "Good Friday", date: 'April 3', type: 'optional' },
-        ]
-    },
-    {
-        month: 'May',
-        holidays: [
-            { name: "International Workers' Day", date: 'May 1', type: 'company' },
-            { name: "Buddha Purnima", date: 'May 1', type: 'optional' },
-        ]
-    },
-    {
-        month: 'June',
-        holidays: [
-            { name: "Eid-ul-Adha (Bakrid)", date: 'June 7', type: 'national' },
-        ]
-    },
-    {
-        month: 'July',
-        holidays: [
-            { name: "Muharram", date: 'July 6', type: 'national' },
-        ]
-    },
-    {
-        month: 'August',
-        holidays: [
-            { name: "Independence Day", date: 'August 15', type: 'national' },
-            { name: "Janmashtami", date: 'August 28', type: 'optional' },
-        ]
-    },
-    {
-        month: 'September',
-        holidays: [
-            { name: "Ganesh Chaturthi", date: 'September 15', type: 'regional' },
-            { name: "Milad-un-Nabi", date: 'September 5', type: 'optional' },
-        ]
-    },
-    {
-        month: 'October',
-        holidays: [
-            { name: "Gandhi Jayanti", date: 'October 2', type: 'national' },
-            { name: "Dussehra", date: 'October 21', type: 'national' },
-            { name: "Diwali (Deepavali)", date: 'October 29', type: 'national' },
-        ]
-    },
-    {
-        month: 'November',
-        holidays: [
-            { name: "Guru Nanak Jayanti", date: 'November 24', type: 'national' },
-        ]
-    },
-    {
-        month: 'December',
-        holidays: [
-            { name: "Christmas Day", date: 'December 25', type: 'national' },
-        ]
-    },
-];
 
 const CATEGORIES: { id: HolidayType | 'all'; label: string }[] = [
     { id: 'all', label: 'All' },
@@ -116,23 +20,59 @@ const LEGEND: { type: HolidayType; label: string; color: string }[] = [
 ];
 
 const HolidayCalendar = () => {
+    const [holidays, setHolidays] = useState<IHoliday[]>([]);
+    const [loading, setLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState<HolidayType | 'all'>('all');
     const currentYear = new Date().getFullYear();
 
+    React.useEffect(() => {
+        const loadHolidays = async () => {
+            try {
+                const data = await fetchHolidays();
+                setHolidays(data);
+            } catch (err) {
+                console.error("Error loading holidays:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadHolidays();
+    }, []);
+
+    const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const getHolidaysByMonth = (monthName: string) => {
+        return holidays.filter(h => {
+            const date = new Date(h.HolidayDate);
+            return months[date.getMonth()] === monthName;
+        });
+    };
+
     const typeStyles: Record<HolidayType, string> = {
         national: "bg-[#F5F1E9] dark:bg-orange-900/10",
-        regional: "bg-[#F5F1E9] dark:bg-purple-900/10", // Using similar base from screenshot
+        regional: "bg-[#F5F1E9] dark:bg-purple-900/10",
         company: "bg-[#8B7355]/20 dark:bg-orange-900/20",
         optional: "bg-[#F5F1E9]/60 dark:bg-slate-900/10",
     };
 
-    // Specific styling for "Company Founders' Day" and "Daylight Savings" to match mockup's darker aesthetic
-    const getHolidayStyles = (holiday: Holiday) => {
-        if (holiday.name === "Company Founders' Day" || holiday.name === "Daylight Savings Begins") {
+    const getHolidayStyles = (holiday: IHoliday) => {
+        if (holiday.Title === "Company Founders' Day" || holiday.Title === "Daylight Savings Begins") {
             return "bg-[#8B7355] text-white";
         }
-        return typeStyles[holiday.type];
+        return typeStyles[holiday.Type];
     };
+
+    if (loading) {
+        return (
+            <div className="flex h-64 w-full items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#8B7355]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500 pb-12">
@@ -175,30 +115,31 @@ const HolidayCalendar = () => {
 
             {/* Calendar Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {HOLIDAY_DATA.map((monthData) => {
+                {months.map((month) => {
+                    const monthHolidays = getHolidaysByMonth(month);
                     const filteredHolidays = activeFilter === 'all'
-                        ? monthData.holidays
-                        : monthData.holidays.filter(h => h.type === activeFilter);
+                        ? monthHolidays
+                        : monthHolidays.filter(h => h.Type === activeFilter);
 
                     return (
-                        <div key={monthData.month} className="bg-card border border-border rounded-2xl p-6 space-y-4">
-                            <h3 className="font-bold text-lg text-foreground">{monthData.month}</h3>
+                        <div key={month} className="bg-card border border-border rounded-2xl p-6 space-y-4">
+                            <h3 className="font-bold text-lg text-foreground">{month}</h3>
                             <div className="space-y-3">
                                 {filteredHolidays.length > 0 ? (
-                                    filteredHolidays.map((holiday, idx) => (
+                                    filteredHolidays.map((holiday) => (
                                         <div
-                                            key={idx}
+                                            key={holiday.Id}
                                             className={cn(
                                                 "p-4 rounded-xl transition-all",
                                                 getHolidayStyles(holiday)
                                             )}
                                         >
-                                            <p className="font-bold text-sm leading-tight">{holiday.name}</p>
+                                            <p className="font-bold text-sm leading-tight">{holiday.Title}</p>
                                             <p className={cn(
                                                 "text-[11px] font-semibold mt-1 uppercase tracking-wide",
-                                                (holiday.name === "Company Founders' Day" || holiday.name === "Daylight Savings Begins") ? "text-white/80" : "text-muted-foreground"
+                                                (holiday.Title === "Company Founders' Day" || holiday.Title === "Daylight Savings Begins") ? "text-white/80" : "text-muted-foreground"
                                             )}>
-                                                {holiday.date}
+                                                {new Date(holiday.HolidayDate).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long' })}
                                             </p>
                                         </div>
                                     ))

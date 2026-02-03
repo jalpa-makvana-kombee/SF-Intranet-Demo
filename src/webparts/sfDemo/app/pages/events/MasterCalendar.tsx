@@ -2,35 +2,62 @@ import * as React from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
+import { EventContentArg, DayHeaderContentArg } from '@fullcalendar/core';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { fetchEvents, fetchHolidays, IEvent, IHoliday } from '@/services/listService';
 
-// Reuse Indian Holiday data logic
-const HOLIDAYS = [
-    { title: "New Year's Day", start: '2026-01-01', extendedProps: { category: 'holiday' } },
-    { title: "Makar Sankranti", start: '2026-01-14', extendedProps: { category: 'holiday' } },
-    { title: "Martin Luther King Jr. Day", start: '2026-01-19', extendedProps: { category: 'holiday' } },
-    { title: "Republic Day", start: '2026-01-26', extendedProps: { category: 'holiday' } },
-    { title: "Vasant Panchami", start: '2026-02-01', extendedProps: { category: 'holiday' } },
-    { title: "Maha Shivaratri", start: '2026-02-15', extendedProps: { category: 'holiday' } },
-    { title: "Holi", start: '2026-03-04', extendedProps: { category: 'holiday' } },
-    { title: "Ram Navami", start: '2026-03-27', extendedProps: { category: 'holiday' } },
-    { title: "Eid-ul-Fitr", start: '2026-04-01', extendedProps: { category: 'holiday' } },
-    { title: "Ambedkar Jayanti", start: '2026-04-14', extendedProps: { category: 'holiday' } },
-];
-
-const EVENTS = [
-    { title: 'Q1 2026 Planning Workshop', start: '2026-01-08', extendedProps: { category: 'event' } },
-    { title: 'Product Launch Webinar', start: '2026-01-15', extendedProps: { category: 'event' } },
-    { title: 'Team Building Day', start: '2026-01-22', extendedProps: { category: 'event' } },
-    { title: 'Leadership Retreat 2026', start: '2026-01-28', extendedProps: { category: 'event' } },
-];
+interface ICalendarEvent {
+    title: string;
+    start: string;
+    extendedProps: {
+        category: 'event' | 'holiday';
+    };
+}
 
 const MasterCalendar = () => {
     const calendarRef = useRef<FullCalendar>(null);
     const [currentTitle, setCurrentTitle] = useState('');
+    const [events, setEvents] = useState<ICalendarEvent[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    React.useEffect(() => {
+        const loadCalendarData = async () => {
+            try {
+                const [eventsData, holidaysData] = await Promise.all([
+                    fetchEvents(),
+                    fetchHolidays()
+                ]);
+
+                const formattedEvents: ICalendarEvent[] = eventsData.map((e: IEvent) => ({
+                    title: e.Title,
+                    start: e.EventDate,
+                    extendedProps: { category: 'event' }
+                }));
+
+                const formattedHolidays: ICalendarEvent[] = holidaysData.map((h: IHoliday) => ({
+                    title: h.Title,
+                    start: h.HolidayDate,
+                    extendedProps: { category: 'holiday' }
+                }));
+
+                setEvents([...formattedEvents, ...formattedHolidays]);
+
+                // Set initial title after data load or use a small timeout to let calendar initialize
+                setTimeout(() => {
+                    updateTitle();
+                }, 100);
+            } catch (err) {
+                console.error("Error loading calendar data:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadCalendarData();
+    }, []);
 
     const handlePrev = () => {
         calendarRef.current?.getApi().prev();
@@ -68,8 +95,8 @@ const MasterCalendar = () => {
                         <Button variant="ghost" size="icon" onClick={handlePrev} className="h-8 w-8 text-muted-foreground">
                             <ChevronLeft size={20} />
                         </Button>
-                        <span className="text-sm font-bold min-w-[120px] text-center">
-                            {currentTitle || (calendarRef.current ? calendarRef.current.getApi().view.title : 'January 2026')}
+                        <span className="text-sm font-bold min-w-[150px] text-center">
+                            {currentTitle || 'Loading...'}
                         </span>
                         <Button variant="ghost" size="icon" onClick={handleNext} className="h-8 w-8 text-muted-foreground">
                             <ChevronRight size={20} />
@@ -90,33 +117,39 @@ const MasterCalendar = () => {
 
             {/* Calendar Container */}
             <div className="bg-card border border-border rounded-3xl overflow-hidden p-6 shadow-sm">
-                <div className="calendar-container">
-                    <FullCalendar
-                        ref={calendarRef}
-                        plugins={[dayGridPlugin, interactionPlugin]}
-                        initialView="dayGridMonth"
-                        headerToolbar={false} // Hidden as we share custom toolbar
-                        events={[...HOLIDAYS, ...EVENTS]}
-                        eventContent={(eventInfo) => {
-                            const isHoliday = eventInfo.event.extendedProps.category === 'holiday';
-                            return (
-                                <div className={cn(
-                                    "px-2 py-1 rounded-md text-[11px] font-bold truncate transition-all cursor-pointer shadow-sm",
-                                    isHoliday
-                                        ? "bg-[#8B7355] text-white"
-                                        : "bg-[#E5D7C5] text-[#8B7355]"
-                                )}>
-                                    {eventInfo.event.title}
-                                </div>
-                            );
-                        }}
-                        dayHeaderContent={(args) => {
-                            return <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60 py-4 block">{args.text}</span>
-                        }}
-                        height="auto"
-                        dayMaxEvents={3}
-                    />
-                </div>
+                {loading ? (
+                    <div className="flex h-64 w-full items-center justify-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#8B7355]"></div>
+                    </div>
+                ) : (
+                    <div className="calendar-container">
+                        <FullCalendar
+                            ref={calendarRef}
+                            plugins={[dayGridPlugin, interactionPlugin]}
+                            initialView="dayGridMonth"
+                            headerToolbar={false} // Hidden as we share custom toolbar
+                            events={events}
+                            eventContent={(eventInfo: EventContentArg) => {
+                                const isHoliday = eventInfo.event.extendedProps.category === 'holiday';
+                                return (
+                                    <div className={cn(
+                                        "px-2 py-1 rounded-md text-[11px] font-bold truncate transition-all cursor-pointer shadow-sm",
+                                        isHoliday
+                                            ? "bg-[#8B7355] text-white"
+                                            : "bg-[#E5D7C5] text-[#8B7355]"
+                                    )}>
+                                        {eventInfo.event.title}
+                                    </div>
+                                );
+                            }}
+                            dayHeaderContent={(args: DayHeaderContentArg) => {
+                                return <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60 py-4 block">{args.text}</span>
+                            }}
+                            height="auto"
+                            dayMaxEvents={3}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );
